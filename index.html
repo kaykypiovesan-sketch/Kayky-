@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARP Elétrica | Relatório de Obra Solar</title>
+  <style>
+    :root{
+      --bg:#071225;
+      --panel:#0e1b34;
+      --panel-2:#132547;
+      --line:#29406d;
+      --text:#edf2ff;
+      --muted:#a8b5d8;
+      --accent:#1fd169;
+      --accent-2:#4da3ff;
+      --danger:#ff6b6b;
+      --warning:#f4c95d;
+      --shadow:0 20px 45px rgba(0,0,0,.28);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:linear-gradient(180deg,#04101f,#0b1930 45%,#0a1730);
+      color:var(--text);
+    }
+    .app{
+      display:grid;
+      grid-template-columns:340px 1fr;
+      min-height:100vh;
+    }
+    .sidebar{
+      border-right:1px solid rgba(255,255,255,.08);
+      background:rgba(4,12,24,.65);
+      backdrop-filter: blur(10px);
+      padding:22px;
+      position:sticky;
+      top:0;
+      height:100vh;
+      overflow:auto;
+    }
+    .brand{
+      display:flex; gap:14px; align-items:center; margin-bottom:22px;
+      padding:14px; background:linear-gradient(135deg,#0e213e,#0a1630); border:1px solid rgba(255,255,255,.08); border-radius:20px;
+    }
+    .logo{
+      width:58px;height:58px;border-radius:16px;
+      background:linear-gradient(135deg,var(--accent),#0b8c4a);
+      display:grid;place-items:center;color:#03130a;font-weight:900;font-size:24px;
+      box-shadow:var(--shadow);
+    }
+    .brand h1{font-size:20px;line-height:1.05;margin:0}
+    .brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
+    .side-actions{display:grid;gap:10px;margin-bottom:18px}
+    button,.btn{
+      border:none; border-radius:14px; padding:13px 16px; font-weight:700; cursor:pointer;
+      transition:.2s transform,.2s opacity,.2s background;
+    }
+    button:hover,.btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:var(--accent);color:#04210f}
+    .btn-secondary{background:#edf2ff;color:#14213d}
+    .btn-dark{background:#1a2b50;color:#edf2ff}
+    .btn-danger{background:rgba(255,107,107,.16); color:#ffd3d3; border:1px solid rgba(255,107,107,.28)}
+    .btn-outline{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.14)}
+    .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 10px}
+    .report-list{display:grid;gap:10px}
+    .report-item{
+      background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:12px; cursor:pointer;
+    }
+    .report-item.active{outline:2px solid rgba(77,163,255,.65); background:linear-gradient(180deg,rgba(77,163,255,.16),rgba(255,255,255,.04));}
+    .report-item strong{display:block;font-size:14px}
+    .report-item span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+    .report-item small{color:#b7c7ee;font-size:11px}
+    .content{padding:26px;}
+    .hero{
+      display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;
+      background:linear-gradient(135deg,#0a1933,#0f2144 50%,#112a56);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:24px; padding:24px; box-shadow:var(--shadow); margin-bottom:22px;
+    }
+    .hero h2{font-size:42px;line-height:1.02;margin:0 0 10px}
+    .hero p{max-width:760px;color:var(--muted);font-size:18px;margin:0}
+    .hero .pillbox{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .pill{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:#dce6ff;font-size:12px;border:1px solid rgba(255,255,255,.08)}
+    .quick-actions{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .panel{
+      background:linear-gradient(180deg,rgba(17,32,63,.95),rgba(12,24,47,.95));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:22px; padding:22px; box-shadow:var(--shadow); margin-bottom:18px;
+    }
+    .panel h3{margin:0 0 16px;font-size:22px}
+    .grid{display:grid; gap:16px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .field label{display:block;font-weight:700;margin:0 0 8px;font-size:14px}
+    .field input,.field select,.field textarea{
+      width:100%; border-radius:14px; border:1px solid var(--line); background:#071429; color:var(--text);
+      padding:14px 15px; font-size:15px; outline:none;
+    }
+    .field textarea{min-height:120px; resize:vertical}
+    .field input[type="file"]{padding:10px;background:#09162c}
+    .hint{color:var(--muted);font-size:12px;margin-top:6px}
+    .section-title{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .step{
+      width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;
+      background:rgba(31,209,105,.15);color:#90f0b4;border:1px solid rgba(31,209,105,.2)
+    }
+    .step.blue{background:rgba(77,163,255,.16);color:#b8d8ff;border-color:rgba(77,163,255,.25)}
+    .step.gold{background:rgba(244,201,93,.15);color:#ffe5a0;border-color:rgba(244,201,93,.25)}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+    .footer-note{color:var(--muted);font-size:13px;margin-top:10px}
+    .status-line{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .chip{font-size:12px;padding:7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+    .empty{color:var(--muted);font-size:14px;padding:12px;border:1px dashed rgba(255,255,255,.12);border-radius:14px;text-align:center}
+    @media (max-width: 980px){
+      .app{grid-template-columns:1fr}
+      .sidebar{position:relative;height:auto;border-right:none;border-bottom:1px solid rgba(255,255,255,.08)}
+      .grid-2,.grid-3{grid-template-columns:1fr}
+      .hero h2{font-size:32px}
+    }
+
+    /* Print / report view */
+    .report-print{display:none;background:#fff;color:#111;padding:30px;font-family:Arial,sans-serif}
+    .report-print .cover{
+      border:2px solid #10284f; border-radius:18px; padding:28px; margin-bottom:22px;
+      background:linear-gradient(180deg,#f7fbff,#eef5ff);
+    }
+    .report-print .cover-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+    .report-print .print-logo{
+      width:82px;height:82px;border-radius:20px;background:#19b863;color:#fff;display:grid;place-items:center;font-weight:900;font-size:32px
+    }
+    .report-print h1{margin:0;font-size:28px;color:#10284f}
+    .report-print h2{font-size:18px;color:#183868;margin:0 0 10px}
+    .report-print p{margin:8px 0;line-height:1.5}
+    .report-print .meta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+    .report-print .box{border:1px solid #cdd8ea;border-radius:12px;padding:12px;background:#fff}
+    .report-print .section{margin:18px 0 0}
+    .report-print .section-head{font-size:18px;font-weight:700;color:#10284f;border-bottom:2px solid #d9e4f2;padding-bottom:6px;margin-bottom:10px}
+    .report-print .three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .report-print .two{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .report-print ul{margin:8px 0 0 18px}
+    .report-print .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .report-print .photo-card{border:1px solid #d3deef;border-radius:12px;padding:10px;background:#fbfdff}
+    .report-print .photo-card img{width:100%;height:240px;object-fit:cover;border-radius:10px;background:#e9eef6}
+    .report-print .photo-card .ph{height:240px;background:#eef3fa;border-radius:10px;display:grid;place-items:center;color:#6a7996;font-size:14px}
+    .report-print .signs{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:40px}
+    .report-print .sign-line{padding-top:30px;border-top:1px solid #7888a8;text-align:center}
+    .report-print .small{font-size:12px;color:#576887}
+    @media print {
+      body > .app{display:none !important}
+      .report-print{display:block !important}
+      @page{size:A4; margin:12mm}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">ARP</div>
+        <div>
+          <h1>ARP Elétrica</h1>
+          <p>Gestão de relatórios de obra solar</p>
+        </div>
+      </div>
+
+      <div class="side-actions">
+        <button class="btn-primary" id="btnNovo">+ Novo relatório</button>
+        <button class="btn-dark" id="btnSalvarLateral">Salvar / Atualizar</button>
+        <button class="btn-secondary" id="btnGerarLateral">Gerar relatório em PDF</button>
+      </div>
+
+      <div class="label">Ferramentas</div>
+      <div class="side-actions">
+        <button class="btn-outline" id="btnDuplicar">Duplicar relatório</button>
+        <button class="btn-outline" id="btnExportar">Exportar backup (.json)</button>
+        <button class="btn-outline" id="btnImportar">Importar backup</button>
+        <input type="file" id="inputImportar" accept="application/json" style="display:none">
+        <button class="btn-danger" id="btnExcluir">Excluir relatório</button>
+      </div>
+
+      <div class="label">Relatórios salvos</div>
+      <div id="listaRelatorios" class="report-list"></div>
+    </aside>
+
+    <main class="content">
+      <section class="hero">
+        <div>
+          <h2>Relatório Profissional de Obra Solar</h2>
+          <p>Versão personalizada para apresentação acadêmica e uso operacional. Registre o antes, durante e depois do serviço, evidências fotográficas, checklist técnico, segurança, equipe e recomendações finais.</p>
+          <div class="pillbox">
+            <span class="pill">Histórico de relatórios</span>
+            <span class="pill">Antes / Durante / Depois</span>
+            <span class="pill">Exportação em PDF</span>
+            <span class="pill">Backup em JSON</span>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="btn-primary" id="btnSalvarTopo">Salvar / Atualizar</button>
+          <button class="btn-secondary" id="btnGerarTopo">Gerar relatório em PDF</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>Identificação da obra</h3>
+        <div class="grid grid-3">
+          <div class="field"><label>Nome do cliente</label><input id="cliente" placeholder="Ex.: Kayky Piovesan"></div>
+          <div class="field"><label>Código / Nº da obra</label><input id="codigo" placeholder="Ex.: OB4832"></div>
+          <div class="field"><label>Status da obra</label>
+            <select id="status">
+              <option>Em andamento</option>
+              <option>Concluída</option>
+              <option>Pausada</option>
+              <option>Aguardando material</option>
+            </select>
+          </div>
+          <div class="field"><label>Local da instalação</label><input id="local" placeholder="Ex.: Várzea Grande - MT"></div>
+          <div class="field"><label>Data</label><input id="data" type="date"></div>
+          <div class="field"><label>Executor responsável</label><input id="executor" placeholder="Ex.: Equipe Instalex"></div>
+          <div class="field"><label>Contato do cliente</label><input id="contato" placeholder="Telefone / e-mail"></div>
+          <div class="field"><label>Tipo de telhado</label><input id="telhado" placeholder="Cerâmico, metálico, fibrocimento..."></div>
+          <div class="field"><label>Potência prevista</label><input id="potencia" placeholder="Ex.: 15,84 kWp"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title"><div class="step">1</div><h3>Planejamento e escopo</h3></div>
+        <div class="grid grid-2">
+          <div class="field"><label>Objetivo do serviço</label><textarea id="objetivo" placeholder="Descreva o objetivo da execução."></textarea></div>
+          <div class="field"><label>Materiais / equipamentos utilizados</label><textarea id="materiais" placeholder="Módulos, perfis, fixadores, cabeamento, inversor, EPIs..."></textarea></div>
+          <div class="field"><label>Equipe envolvida</label><textarea id="equipe" placeholder="Liste nomes ou funções da equipe."></textarea></div>
+          <div class="field"><label>Checklist técnico</label><textarea id="checklist" placeholder="Ex.: conferência estrutural, locação, alinhamento, torque, aterramento, testes..."></textarea></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title"><div class="step blue">2</div><h3>Antes do serviço</h3></div>
+        <div class="grid grid-2">
+          <div class="field"><label>Condições iniciais observadas</label><textarea id="antesTexto" placeholder="Descreva a situação inicial do telhado, estrutura e ambiente."></textarea></div>
+          <div class="field"><label>Riscos / observações prévias</label><textarea id="antesRiscos" placeholder="Acesso, condições climáticas, interferências, necessidade de reforço, etc."></textarea></div>
+          <div class="field"><label>Fotos do antes</label><input id="fotosAntes" type="file" accept="image/*" multiple><div class="hint">Pode selecionar mais de uma imagem.</div></div>
+          <div class="field"><label>Legenda das fotos do antes</label><textarea id="legendaAntes" placeholder="Ex.: vista geral do telhado, área de fixação, pontos críticos."></textarea></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title"><div class="step gold">3</div><h3>Durante a execução</h3></div>
+        <div class="grid grid-2">
+          <div class="field"><label>Descrição da execução</label><textarea id="duranteTexto" placeholder="Explique as etapas executadas no serviço."></textarea></div>
+          <div class="field"><label>Segurança e conformidade</label><textarea id="seguranca" placeholder="Uso de EPIs, linha de vida, isolamento da área, procedimentos adotados."></textarea></div>
+          <div class="field"><label>Fotos do durante</label><input id="fotosDurante" type="file" accept="image/*" multiple><div class="hint">Inclua estrutura, suporte, alinhamento e montagem.</div></div>
+          <div class="field"><label>Legenda das fotos do durante</label><textarea id="legendaDurante" placeholder="Ex.: montagem dos suportes, fixação dos módulos, passagem de cabos."></textarea></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title"><div class="step">4</div><h3>Depois do serviço</h3></div>
+        <div class="grid grid-2">
+          <div class="field"><label>Resultado final</label><textarea id="depoisTexto" placeholder="Descreva o resultado final da obra e condição de entrega."></textarea></div>
+          <div class="field"><label>Pendências / recomendações</label><textarea id="pendencias" placeholder="Pendências, orientações ao cliente e recomendações futuras."></textarea></div>
+          <div class="field"><label>Fotos do depois</label><input id="fotosDepois" type="file" accept="image/*" multiple><div class="hint">Fotos finais da instalação concluída.</div></div>
+          <div class="field"><label>Legenda das fotos do depois</label><textarea id="legendaDepois" placeholder="Ex.: vista final da instalação, acabamento, sistema concluído."></textarea></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>Conclusão e validação</h3>
+        <div class="grid grid-2">
+          <div class="field"><label>Conclusão técnica</label><textarea id="conclusao" placeholder="Síntese técnica da execução e conformidade do serviço."></textarea></div>
+          <div class="field"><label>Responsável pela validação / assinatura</label><input id="assinatura" placeholder="Ex.: Kayky Piovesan / ARP Elétrica"></div>
+        </div>
+        <div class="status-line">
+          <span class="chip" id="infoAtual">Nenhum relatório selecionado</span>
+          <span class="chip">Armazenamento local no navegador</span>
+          <span class="chip">Projeto acadêmico com IA</span>
+        </div>
+        <div class="footer-note">Dica: para apresentação, use sempre o mesmo computador e navegador para manter o histórico salvo.</div>
+      </section>
+    </main>
+  </div>
+
+  <section class="report-print" id="reportPrint"></section>
+
+<script>
+const STORAGE_KEY = 'arp_relatorios_v6';
+let reports = [];
+let currentId = null;
+const imageStore = { antes: [], durante: [], depois: [] };
+
+const el = id => document.getElementById(id);
+const fields = ['cliente','codigo','status','local','data','executor','contato','telhado','potencia','objetivo','materiais','equipe','checklist','antesTexto','antesRiscos','legendaAntes','duranteTexto','seguranca','legendaDurante','depoisTexto','pendencias','legendaDepois','conclusao','assinatura'];
+
+function uid(){ return 'r' + Date.now() + Math.random().toString(16).slice(2,8); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function escapeHtml(str=''){ return str.replace(/[&<>"]/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m])); }
+function textToHtml(str=''){ return escapeHtml(str).replace(/\n/g,'<br>'); }
+function friendlyDate(d){
+  if(!d) return '-';
+  const [y,m,day]=d.split('-');
+  return `${day}/${m}/${y}`;
+}
+
+function loadReports(){
+  try{ reports = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }catch{ reports=[]; }
+  renderList();
+  if(reports.length){ openReport(reports[0].id); } else { newReport(); }
+}
+
+function saveStorage(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(reports)); }
+
+function clearForm(){
+  fields.forEach(f => el(f).value = (f==='data' ? today() : ''));
+  el('status').value = 'Em andamento';
+  ['fotosAntes','fotosDurante','fotosDepois'].forEach(id=> el(id).value='');
+  imageStore.antes=[]; imageStore.durante=[]; imageStore.depois=[];
+}
+
+function readFiles(input){
+  return Promise.all([...input.files].map(file => new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({ name:file.name, type:file.type, data:reader.result });
+    reader.readAsDataURL(file);
+  })));
+}
+
+async function gatherData(){
+  if(el('fotosAntes').files.length) imageStore.antes = await readFiles(el('fotosAntes'));
+  if(el('fotosDurante').files.length) imageStore.durante = await readFiles(el('fotosDurante'));
+  if(el('fotosDepois').files.length) imageStore.depois = await readFiles(el('fotosDepois'));
+  const data = { id: currentId || uid(), updatedAt: new Date().toISOString() };
+  fields.forEach(f => data[f] = el(f).value || '');
+  data.images = JSON.parse(JSON.stringify(imageStore));
+  return data;
+}
+
+async function saveReport(){
+  const data = await gatherData();
+  const idx = reports.findIndex(r => r.id === data.id);
+  if(idx >= 0) reports[idx] = data; else reports.unshift(data);
+  currentId = data.id;
+  saveStorage();
+  renderList();
+  updateInfo();
+  alert('Relatório salvo com sucesso.');
+}
+
+function renderList(){
+  const list = el('listaRelatorios');
+  if(!reports.length){
+    list.innerHTML = '<div class="empty">Nenhum relatório salvo ainda.</div>';
+    return;
+  }
+  list.innerHTML = reports.map(r => `
+    <div class="report-item ${r.id===currentId?'active':''}" data-id="${r.id}">
+      <strong>${escapeHtml(r.codigo || 'Sem código')} — ${escapeHtml(r.cliente || 'Sem cliente')}</strong>
+      <span>${escapeHtml(r.local || 'Local não informado')}</span>
+      <small>${friendlyDate(r.data)} · ${escapeHtml(r.status || '-')}</small>
+    </div>
+  `).join('');
+  list.querySelectorAll('.report-item').forEach(item => item.onclick = () => openReport(item.dataset.id));
+}
+
+function openReport(id){
+  const r = reports.find(x => x.id === id);
+  if(!r) return;
+  currentId = id;
+  fields.forEach(f => el(f).value = r[f] || (f==='data'?today():'') );
+  imageStore.antes = r.images?.antes || [];
+  imageStore.durante = r.images?.durante || [];
+  imageStore.depois = r.images?.depois || [];
+  ['fotosAntes','fotosDurante','fotosDepois'].forEach(id=> el(id).value='');
+  renderList();
+  updateInfo();
+}
+
+function updateInfo(){
+  const r = reports.find(x => x.id === currentId);
+  el('infoAtual').textContent = r ? `Atual: ${r.codigo || 'Sem código'} · ${r.cliente || 'Sem cliente'}` : 'Nenhum relatório selecionado';
+}
+
+function newReport(){
+  currentId = null;
+  clearForm();
+  renderList();
+  updateInfo();
+}
+
+async function duplicateReport(){
+  const data = await gatherData();
+  data.id = uid();
+  data.codigo = data.codigo ? data.codigo + '-CÓPIA' : 'CÓPIA';
+  data.updatedAt = new Date().toISOString();
+  reports.unshift(data);
+  currentId = data.id;
+  saveStorage();
+  renderList();
+  updateInfo();
+  alert('Relatório duplicado.');
+}
+
+function deleteReport(){
+  if(!currentId){ alert('Selecione um relatório para excluir.'); return; }
+  if(!confirm('Deseja excluir este relatório?')) return;
+  reports = reports.filter(r => r.id !== currentId);
+  saveStorage();
+  if(reports.length) openReport(reports[0].id); else newReport();
+}
+
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(reports, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'backup_relatorios_arp.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importBackup(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(!Array.isArray(data)) throw new Error('Formato inválido');
+      reports = data;
+      saveStorage();
+      renderList();
+      if(reports.length) openReport(reports[0].id); else newReport();
+      alert('Backup importado com sucesso.');
+    } catch(e){
+      alert('Não foi possível importar o arquivo JSON.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function photoBlock(title, items){
+  if(!items || !items.length) return `<div class="photo-card"><strong>${title}</strong><div class="ph">Sem imagem adicionada</div></div>`;
+  return items.map((img, idx) => `
+    <div class="photo-card">
+      <strong>${title} ${items.length>1 ? idx+1 : ''}</strong>
+      <img src="${img.data}" alt="${title}">
+    </div>
+  `).join('');
+}
+
+async function generateReport(){
+  const data = await gatherData();
+  const container = el('reportPrint');
+  container.innerHTML = `
+    <div class="cover">
+      <div class="cover-top">
+        <div style="display:flex;gap:16px;align-items:center;">
+          <div class="print-logo">ARP</div>
+          <div>
+            <h1>ARP Elétrica</h1>
+            <p><strong>Relatório Técnico de Execução de Obra Solar</strong></p>
+            <p class="small">Documento gerado pelo sistema de relatórios para apresentação e controle de execução.</p>
+          </div>
+        </div>
+        <div class="box">
+          <p><strong>Status:</strong> ${escapeHtml(data.status || '-')}</p>
+          <p><strong>Data:</strong> ${friendlyDate(data.data)}</p>
+          <p><strong>Código:</strong> ${escapeHtml(data.codigo || '-')}</p>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="box"><strong>Cliente</strong><br>${escapeHtml(data.cliente || '-')}</div>
+        <div class="box"><strong>Local da instalação</strong><br>${escapeHtml(data.local || '-')}</div>
+        <div class="box"><strong>Executor responsável</strong><br>${escapeHtml(data.executor || '-')}</div>
+        <div class="box"><strong>Contato / Potência</strong><br>${escapeHtml(data.contato || '-')}<br>${escapeHtml(data.potencia || '-')}</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">1. Identificação e planejamento</div>
+      <div class="three">
+        <div class="box"><strong>Tipo de telhado</strong><br>${escapeHtml(data.telhado || '-')}</div>
+        <div class="box"><strong>Objetivo do serviço</strong><br>${textToHtml(data.objetivo || '-')}</div>
+        <div class="box"><strong>Equipe envolvida</strong><br>${textToHtml(data.equipe || '-')}</div>
+      </div>
+      <div class="two" style="margin-top:12px">
+        <div class="box"><strong>Materiais / equipamentos</strong><br>${textToHtml(data.materiais || '-')}</div>
+        <div class="box"><strong>Checklist técnico</strong><br>${textToHtml(data.checklist || '-')}</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">2. Antes do serviço</div>
+      <div class="two">
+        <div class="box"><strong>Condições iniciais</strong><br>${textToHtml(data.antesTexto || '-')}</div>
+        <div class="box"><strong>Riscos / observações prévias</strong><br>${textToHtml(data.antesRiscos || '-')}</div>
+      </div>
+      <div class="box" style="margin-top:12px"><strong>Legenda das fotos</strong><br>${textToHtml(data.legendaAntes || '-')}</div>
+      <div class="photos" style="margin-top:12px">${photoBlock('Foto antes', data.images?.antes)}</div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">3. Durante a execução</div>
+      <div class="two">
+        <div class="box"><strong>Descrição da execução</strong><br>${textToHtml(data.duranteTexto || '-')}</div>
+        <div class="box"><strong>Segurança e conformidade</strong><br>${textToHtml(data.seguranca || '-')}</div>
+      </div>
+      <div class="box" style="margin-top:12px"><strong>Legenda das fotos</strong><br>${textToHtml(data.legendaDurante || '-')}</div>
+      <div class="photos" style="margin-top:12px">${photoBlock('Foto durante', data.images?.durante)}</div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">4. Depois do serviço</div>
+      <div class="two">
+        <div class="box"><strong>Resultado final</strong><br>${textToHtml(data.depoisTexto || '-')}</div>
+        <div class="box"><strong>Pendências / recomendações</strong><br>${textToHtml(data.pendencias || '-')}</div>
+      </div>
+      <div class="box" style="margin-top:12px"><strong>Legenda das fotos</strong><br>${textToHtml(data.legendaDepois || '-')}</div>
+      <div class="photos" style="margin-top:12px">${photoBlock('Foto depois', data.images?.depois)}</div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">5. Conclusão técnica</div>
+      <div class="box"><strong>Conclusão</strong><br>${textToHtml(data.conclusao || '-')}</div>
+      <div class="signs">
+        <div class="sign-line">
+          ${escapeHtml(data.assinatura || 'Responsável técnico')}
+          <div class="small">Responsável pela validação</div>
+        </div>
+        <div class="sign-line">
+          ${escapeHtml(data.cliente || 'Cliente')}
+          <div class="small">Cliente / representante</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const idx = reports.findIndex(r => r.id === data.id);
+  if(idx >= 0) reports[idx] = data; else { reports.unshift(data); currentId = data.id; }
+  saveStorage(); renderList(); updateInfo();
+  setTimeout(()=>window.print(), 200);
+}
+
+el('btnNovo').onclick = newReport;
+el('btnSalvarTopo').onclick = saveReport;
+el('btnSalvarLateral').onclick = saveReport;
+el('btnGerarTopo').onclick = generateReport;
+el('btnGerarLateral').onclick = generateReport;
+el('btnDuplicar').onclick = duplicateReport;
+el('btnExcluir').onclick = deleteReport;
+el('btnExportar').onclick = exportBackup;
+el('btnImportar').onclick = () => el('inputImportar').click();
+el('inputImportar').addEventListener('change', e => { if(e.target.files[0]) importBackup(e.target.files[0]); e.target.value=''; });
+
+loadReports();
+</script>
+</body>
+</html>
